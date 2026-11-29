@@ -33,9 +33,9 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = builder
         // Must be registered first: a second launch (e.g. double-clicking another
-        // .epub) forwards its file to the running window instead of opening a new one.
+        // .epub/.mobi/.azw3) forwards its file to the running window instead of opening a new one.
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            if let Some(path) = books::epub_arg(argv) {
+            if let Some(path) = books::book_arg(argv) {
                 hand_over(app, path);
             }
             if let Some(w) = app.get_webview_window("main") {
@@ -61,7 +61,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(books::Books::default())
-        .manage(PendingFile(Mutex::new(books::epub_arg(std::env::args()))))
+        .manage(PendingFile(Mutex::new(books::book_arg(std::env::args()))))
         .register_asynchronous_uri_scheme_protocol("turn", books::protocol)
         .setup(|_app| {
             #[cfg(windows)]

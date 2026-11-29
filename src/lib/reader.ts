@@ -1,7 +1,8 @@
 import 'foliate-js/view.js'
 import type { RelocateDetail, TocItem, View } from 'foliate-js/view.js'
+import { loadBook, type LoadedBook } from './book'
 import { repairCJKDocument } from './cjk-fix'
-import { loadEpub, type LoadedBook } from './epub'
+import { relativizeDocument } from './css-scale'
 import { ChapterOverscroll, type Dir } from './overscroll'
 import { android, insets } from './platform'
 import { store, type Settings } from './store'
@@ -113,7 +114,7 @@ export class Reader {
 
   /** Opens a book. Throws if it can't be opened; the current book stays open in that case. */
   async open(path: string, settings: Settings, lastCfi?: string) {
-    const loaded = await loadEpub(path)
+    const loaded = await loadBook(path)
     this.close()
     this.#loaded = loaded
     this.path = path
@@ -374,21 +375,40 @@ export class Reader {
 
   #buildTitles() {
     const v = this.view!
+    const book = v.book
+    const idToIndex = new Map<string | number, number>()
+    book.sections.forEach((s, i) => {
+      if (s.id != null) idToIndex.set(s.id, i)
+    })
+    const sectionIndex = (href: string): number | undefined => {
+      if (book.splitTOCHref) {
+        const [id] = book.splitTOCHref(href) ?? []
+        if (id != null) {
+          const idx = idToIndex.get(id)
+          if (idx != null) return idx
+        }
+      }
+      const nav = v.resolveNavigation(href)
+      return nav && typeof nav === 'object' && 'index' in nav && !(nav instanceof Promise) ? nav.index : undefined
+    }
     const walk = (items: TocItem[] | null | undefined) => {
       for (const item of items ?? []) {
-        const index = item.href ? v.resolveNavigation(item.href)?.index : undefined
+        const index = item.href ? sectionIndex(item.href) : undefined
         const label = item.label?.trim()
         if (index != null && label && !this.#titles.has(index)) this.#titles.set(index, label)
         walk(item.subitems)
       }
     }
-    walk(v.book.toc)
+    walk(book.toc)
   }
 
   // ── Events ────────────────────────────────────────────────────────────────
 
   #onDocLoad(doc: Document) {
-    if (!this.view?.isFixedLayout) repairCJKDocument(doc)
+    if (!this.view?.isFixedLayout) {
+      if (this.#loaded?.format === 'mobi') relativizeDocument(doc)
+      repairCJKDocument(doc)
+    }
     doc.addEventListener('keydown', e => this.on.key(e))
     doc.addEventListener('wheel', e => this.#onWheel(e), { passive: false })
     doc.addEventListener('click', e => this.#onClick(e, doc))

@@ -8,9 +8,9 @@ export interface TocItem {
 }
 
 export interface Section {
-  id: string
+  id?: string | number
   linear?: string
-  size: number
+  size?: number
   cfi?: string
 }
 
@@ -21,6 +21,7 @@ export interface Book {
   dir?: string
   rendition?: { layout?: string }
   transformTarget?: EventTarget
+  splitTOCHref?(href: string): [string | number, unknown]
   getCover(): Promise<Blob | null>
   destroy?(): void
 }
@@ -65,5 +66,5 @@ export class View extends HTMLElement {
   prev(): Promise<void>
   goLeft(): Promise<void>
   goRight(): Promise<void>
-  resolveNavigation(target: string | number): Resolved | undefined
+  resolveNavigation(target: string | number): Resolved | Promise<Resolved | undefined> | undefined
 }

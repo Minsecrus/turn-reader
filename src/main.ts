@@ -5,7 +5,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { open as openDialog } from '@tauri-apps/plugin-dialog'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import type { RelocateDetail } from 'foliate-js/view.js'
-import { coverThumb, bookInfo } from './lib/epub'
+import { bookInfo, coverThumb, isBookFile } from './lib/book'
 import { ipc } from './lib/ipc'
 import { android, desktop, moveToBack, onInsetsChange, setSystemBars, touch } from './lib/platform'
 import { Reader } from './lib/reader'
@@ -33,7 +33,6 @@ import { mountTuning } from './ui/tuning'
 const win = getCurrentWindow()
 const $ = (id: string) => document.getElementById(id)!
 const app = $('app')
-const isEpub = (p: string) => /\.epub$/i.test(p)
 const fileName = (p: string) => p.split(/[\\/]/).pop() ?? p
 const errorText = (e: unknown) => (typeof e === 'string' ? e : e instanceof Error ? e.message : String(e))
 /** A URI the system handed over (Android), as opposed to a path. */
@@ -291,8 +290,8 @@ async function pickFile() {
   const file = await openDialog({
     multiple: false,
     directory: false,
-    // Android filters the system picker by MIME type rather than extension.
-    filters: [{ name: 'EPUB 电子书', extensions: [android ? 'application/epub+zip' : 'epub'] }],
+    // Android's MIME picker greys out .azw3/.mobi on many devices; Rust validates file headers on import.
+    ...(android ? {} : { filters: [{ name: '电子书', extensions: ['epub', 'mobi', 'azw3', 'azw'] }] }),
   }).catch(() => null)
   if (typeof file === 'string') void openFile(file)
 }
@@ -478,14 +477,14 @@ if (android)
 if (desktop)
   void getCurrentWebview().onDragDropEvent(({ payload }) => {
     if (payload.type === 'enter') {
-      if (payload.paths.some(isEpub)) app.classList.add('dropping')
+      if (payload.paths.some(isBookFile)) app.classList.add('dropping')
     } else if (payload.type === 'leave') {
       app.classList.remove('dropping')
     } else if (payload.type === 'drop') {
       app.classList.remove('dropping')
-      const file = payload.paths.find(isEpub)
+      const file = payload.paths.find(isBookFile)
       if (file) void openFile(file)
-      else if (payload.paths.length) toast('只支持 EPUB 文件')
+      else if (payload.paths.length) toast('只支持 EPUB、MOBI、AZW3 文件')
     }
   })
 

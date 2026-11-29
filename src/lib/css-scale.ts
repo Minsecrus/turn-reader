@@ -45,3 +45,35 @@ export function relativizeHTML(html: string): string {
       attr + q + relativizeCSS(css) + q,
     )
 }
+
+const FONT_TAG_SIZES = [0.625, 0.8125, 1, 1.125, 1.5, 2, 3]
+
+/**
+ * Rewrites `<font size>`, `<style>` blocks (skipping Turn's own), and inline
+ * `style=""` attributes in a loaded Document so MOBI6/KF8 fonts scale with Turn.
+ */
+export function relativizeDocument(doc: Document): void {
+  for (const el of Array.from(doc.querySelectorAll('font[size]'))) {
+    const raw = el.getAttribute('size')?.trim() ?? ''
+    const m = /^([+-])?(\d+)$/.exec(raw)
+    if (m) {
+      const n = parseInt(m[2], 10)
+      const level = Math.min(7, Math.max(1, m[1] === '+' ? 3 + n : m[1] === '-' ? 3 - n : n))
+      const htmlEl = el as HTMLElement
+      if (!htmlEl.style.fontSize) htmlEl.style.fontSize = rem(FONT_TAG_SIZES[level - 1])
+    }
+    el.removeAttribute('size')
+  }
+  for (const style of doc.querySelectorAll('style')) {
+    const text = style.textContent
+    if (!text || text.includes('/* turn-css */')) continue
+    const next = relativizeCSS(text)
+    if (next !== text) style.textContent = next
+  }
+  for (const el of doc.querySelectorAll('[style]')) {
+    const raw = el.getAttribute('style')
+    if (!raw) continue
+    const next = relativizeCSS(raw)
+    if (next !== raw) el.setAttribute('style', next)
+  }
+}

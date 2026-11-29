@@ -5,10 +5,9 @@ export interface ZipEntry {
   size: number
 }
 
-export interface Opened {
-  id: number
-  entries: ZipEntry[]
-}
+export type Opened =
+  | { format: 'epub'; id: number; entries: ZipEntry[] }
+  | { format: 'mobi'; id: number; size: number }
 
 export const ipc = {
   openBook: (path: string) => invoke<Opened>('open_book', { path }),

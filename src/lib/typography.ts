@@ -128,11 +128,13 @@ export function bookCSS(s: Settings, theme: ResolvedTheme): [string, string] {
   const neutralize = theme !== 'light'
 
   const before = `
+    /* turn-css */
     @namespace epub "http://www.idpf.org/2007/ops";
     html { font-family: ${fallbackFamily()}; }
   `
 
   const after = `
+    /* turn-css */
     @namespace epub "http://www.idpf.org/2007/ops";
     html {
       color-scheme: ${p.scheme};

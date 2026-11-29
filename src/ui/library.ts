@@ -186,8 +186,8 @@ export function renderLibrary(root: HTMLElement, books: BookRecord[], on: Librar
         ...(touch
           ? [h('div', { class: 'empty-title' }, '点击右上角加号，添加第一本书')]
           : [
-              h('div', { class: 'empty-title' }, '把 EPUB 拖到这里'),
-              h('div', {}, '或者按 ', h('kbd', {}, 'Ctrl'), ' + ', h('kbd', {}, 'O'), ' 打开文件'),
+              h('div', { class: 'empty-title' }, '把电子书拖到这里'),
+              h('div', {}, '支持 EPUB、MOBI、AZW3，或按 ', h('kbd', {}, 'Ctrl'), ' + ', h('kbd', {}, 'O'), ' 打开文件'),
               h('button', { class: 'primary', onClick: () => on.pick() }, '打开文件'),
             ]),
       ),

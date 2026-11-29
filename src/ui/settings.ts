@@ -179,7 +179,7 @@ export class SettingsPanel {
         h('img', { class: 'about-icon', src: '/icon.svg', alt: '', draggable: 'false' }),
         h('div', { class: 'about-name' }, 'Turn ', h('span', {}, '翻篇')),
         version,
-        h('p', { class: 'about-intro' }, '注重用户体验的极简 EPUB 阅读器'),
+        h('p', { class: 'about-intro' }, '注重用户体验的极简电子书阅读器'),
         h(
           'button',
           { class: 'about-link', onClick: () => opts.openUrl(REPO_URL) },

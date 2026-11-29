@@ -1,4 +1,4 @@
-import { fallbackTitle, isPlaceholderTitle } from './epub'
+import { fallbackTitle, isPlaceholderTitle } from './book'
 import { ipc } from './ipc'
 import type { OverscrollTuning } from './overscroll'
 import { DEFAULT_TUNING } from './overscroll'
@@ -51,7 +51,7 @@ const MAX_BOOKS = 60
 
 /**
  * Windows paths are case-insensitive and accept both separators. (On Android
- * every path is Turn's own lowercase `<hash>.epub`, so this is harmless there.)
+ * every path is Turn's own lowercase `<hash>.<ext>`, so this is harmless there.)
  */
 export const pathKey = (p: string) => p.replaceAll('/', '\\').toLowerCase()
 

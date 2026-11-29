@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url'
 
 const foliate = fileURLToPath(new URL('./src/foliate-js', import.meta.url))
 
-// Turn only opens EPUB and builds the book itself (see src/lib/epub.ts), so
-// foliate-js's other format loaders and its zip.js are never reached.
-// Stub them out so they don't ship in the bundle.
-const UNUSED = /^\.\/(pdf|mobi|fb2|comic-book|vendor\/zip|vendor\/fflate)\.js$/
+// Turn opens EPUB and MOBI/AZW3 via src/lib/book.ts, so foliate-js's other
+// format loaders and its vendored zip/fflate are never reached. Stub them out
+// so they don't ship in the bundle.
+const UNUSED = /^\.\/(pdf|fb2|comic-book|vendor\/zip|vendor\/fflate)\.js$/
 const stubUnusedFormats = (): Plugin => ({
   name: 'turn:stub-unused-formats',
   enforce: 'pre',
